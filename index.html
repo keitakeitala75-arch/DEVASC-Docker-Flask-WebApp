@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cisco DEVASC hands-on project: Dockerized Flask web application, Bash automation, container deployment and troubleshooting.">
+  <title>Dockerized Flask Web App | DEVASC Portfolio</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home"><span class="brand-mark">D</span><span>DEVASC<span class="brand-dot">.</span>LABS</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#implementation">Implementation</a>
+      <a href="#deployment">Deployment</a><a href="#troubleshooting">Troubleshooting</a><a href="#evidence">Documentation</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow"><span class="pulse"></span> CISCO DEVASC · HANDS-ON LAB</p>
+        <h1>Dockerized Flask<br><span>Web Application</span></h1>
+        <p class="hero-lead">Building, packaging, deploying, testing, and troubleshooting a Python web application with Docker and Bash automation.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="docs/Dockerized-Flask-Web-Application-Report.pdf">Read technical report <span>↗</span></a>
+          <a class="button secondary" href="docs/project-report.md">View Markdown documentation</a>
+        </div>
+        <div class="hero-meta">
+          <div><span class="meta-label">Application</span><strong>Flask + Jinja2</strong></div>
+          <div><span class="meta-label">Container platform</span><strong>Docker</strong></div>
+          <div><span class="meta-label">Service port</span><strong>TCP 8080</strong></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of a Flask app packaged in a Docker container">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="terminal">
+          <div class="terminal-top"><span></span><span></span><span></span><b>container-deploy.sh</b></div>
+          <div class="terminal-body">
+            <p><i>$</i> docker build -t sampleapp .</p>
+            <p class="success">✓ Successfully built image</p>
+            <p><i>$</i> docker run -d -p 8080:8080</p>
+            <p class="muted">--name samplerunning sampleapp</p>
+            <p class="success">✓ Container started</p>
+            <p><i>$</i> curl localhost:8080</p>
+            <p class="output">&lt;h1&gt;You are calling me from...&lt;/h1&gt;</p>
+            <div class="cursor"></div>
+          </div>
+        </div>
+        <div class="float-chip chip-python">PYTHON</div><div class="float-chip chip-docker">DOCKER</div>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <div><strong>01</strong><span>Flask application</span></div>
+      <div><strong>01</strong><span>Automated Bash script</span></div>
+      <div><strong>08</strong><span>Docker build steps</span></div>
+      <div><strong>8080</strong><span>Published port</span></div>
+    </section>
+
+    <section class="section" id="overview">
+      <div class="section-heading"><p class="eyebrow">01 / PROJECT OVERVIEW</p><h2>From a Python app to a running container</h2><p>This lab demonstrates the basic workflow for packaging a web application with its runtime dependency and running it in an isolated container.</p></div>
+      <div class="overview-grid">
+        <article class="panel"><span class="panel-icon">◎</span><h3>Objectives</h3><ul><li>Create a Flask web application.</li><li>Render dynamic HTML using Jinja2.</li><li>Serve static CSS files.</li><li>Automate image creation with Bash.</li><li>Build, run, inspect, and manage a Docker container.</li></ul></article>
+        <article class="panel"><span class="panel-icon">⌘</span><h3>Environment</h3><dl><dt>Virtual machine</dt><dd>Cisco DEVASC VM</dd><dt>Hypervisor</dt><dd>VMware</dd><dt>Operating system</dt><dd>Ubuntu Linux</dd><dt>Framework</dt><dd>Python / Flask</dd><dt>Container</dt><dd>Docker</dd></dl></article>
+      </div>
+    </section>
+
+    <section class="section alt" id="architecture">
+      <div class="section-heading"><p class="eyebrow">02 / APPLICATION ARCHITECTURE</p><h2>Simple, clear application flow</h2><p>The host publishes port 8080 and forwards requests to the Flask service listening inside the container.</p></div>
+      <div class="architecture">
+        <div class="arch-node host"><span class="node-kicker">HOST ENVIRONMENT</span><strong>DEVASC VM</strong><small>Ubuntu · Docker Engine</small><div class="port">localhost:8080</div></div>
+        <div class="connector"><span>Port mapping 8080:8080</span><b>→</b></div>
+        <div class="arch-node container"><span class="node-kicker">CONTAINER · samplerunning</span><strong>Flask Application</strong><small>Python · Port 8080</small><div class="file-pills"><span>sample_app.py</span><span>templates/</span><span>static/</span></div></div>
+      </div>
+      <div class="flow-grid">
+        <div><b>01</b><strong>HTTP request</strong><p>Client requests the published host port.</p></div>
+        <div><b>02</b><strong>Docker forwarding</strong><p>Docker maps host port 8080 to container port 8080.</p></div>
+        <div><b>03</b><strong>Flask route</strong><p>The root route renders the HTML template.</p></div>
+        <div><b>04</b><strong>Jinja2 response</strong><p>The template inserts the request address into the page.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="implementation">
+      <div class="section-heading"><p class="eyebrow">03 / IMPLEMENTATION</p><h2>The building blocks</h2><p>Each part has a clear responsibility: application logic, presentation, automation, and image definition.</p></div>
+      <div class="tech-grid">
+        <article class="tech-card"><span class="tech-symbol">Py</span><h3>Python + Flask</h3><p>Defines the route and starts the web application on all container interfaces at port 8080.</p><code>sample.run(host="0.0.0.0", port=8080, threaded=False)</code></article>
+        <article class="tech-card"><span class="tech-symbol">&lt;/&gt;</span><h3>HTML + Jinja2</h3><p>Renders the page and inserts the request address using a template expression.</p><code>{{request.remote_addr}}</code></article>
+        <article class="tech-card"><span class="tech-symbol">CSS</span><h3>Static assets</h3><p>Styles the page and is served from Flask's default static directory.</p><code>/static/style.css</code></article>
+        <article class="tech-card"><span class="tech-symbol">$</span><h3>Bash automation</h3><p>Creates a build context, copies files, generates the Dockerfile, builds the image, and starts the container.</p><code>bash ./sample-app.sh</code></article>
+      </div>
+      <div class="code-panel">
+        <div class="code-heading"><span>GENERATED DOCKERFILE</span><span class="code-tag">Docker</span></div>
+        <pre><code>FROM python
+RUN pip install --progress-bar off flask
+RUN mkdir -p /home/myapp
+COPY ./sample_app.py /home/myapp/
+COPY ./templates/index.html /home/myapp/templates/
+COPY ./static/style.css /home/myapp/static/
+EXPOSE 8080
+CMD python3 /home/myapp/sample_app.py</code></pre>
+        <p class="code-note">The progress display was disabled after the VM reported a thread-creation error during pip installation.</p>
+      </div>
+    </section>
+
+    <section class="section alt" id="deployment">
+      <div class="section-heading"><p class="eyebrow">04 / BUILD & DEPLOYMENT</p><h2>Build. Run. Verify.</h2><p>The automation script builds the image and starts a detached container with a published port.</p></div>
+      <div class="steps">
+        <article><span>STEP 01</span><h3>Prepare build context</h3><p>Create <code>tempdir</code> and copy Python, HTML, and CSS files.</p></article>
+        <article><span>STEP 02</span><h3>Build image</h3><p><code>docker build -t sampleapp .</code></p></article>
+        <article><span>STEP 03</span><h3>Run container</h3><p><code>docker run -t -d -p 8080:8080 --name samplerunning sampleapp</code></p></article>
+        <article><span>STEP 04</span><h3>Test service</h3><p><code>curl http://localhost:8080</code></p></article>
+      </div>
+      <div class="verification">
+        <div><p class="eyebrow">VERIFIED RESPONSE</p><h3>Application served successfully</h3><pre>&lt;h1&gt;You are calling me from 172.17.0.1&lt;/h1&gt;</pre><p>The observed address was the Docker bridge gateway for this host-to-container request.</p></div>
+        <div class="verify-status"><span class="check">✓</span><strong>HTTP response received</strong><small>HTML template rendered</small><span class="check">✓</span><strong>CSS endpoint verified</strong><small>/static/style.css returned stylesheet</small><span class="check">✓</span><strong>Container files inspected</strong><small>Python, template, and CSS present</small></div>
+      </div>
+    </section>
+
+    <section class="section" id="troubleshooting">
+      <div class="section-heading"><p class="eyebrow">05 / TROUBLESHOOTING</p><h2>Diagnose first. Change carefully.</h2><p>Real troubleshooting was part of this lab. The report records the symptoms, diagnosis, and correction.</p></div>
+      <div class="issue-list">
+        <article><span class="issue-number">01</span><div><h3>VM could not reach Docker Hub</h3><p><b>Cause:</b> VMware Host-only networking provided no default internet route. <b>Resolution:</b> Switched the VM network adapter to NAT, then verified the default gateway and DNS.</p><code>ip route · ping -c 4 8.8.8.8 · ping -c 4 google.com</code></div></article>
+        <article><span class="issue-number">02</span><div><h3>pip could not create a thread</h3><p><b>Cause:</b> A thread-creation error occurred while pip displayed installation progress. <b>Resolution:</b> Disabled the progress bar for the Docker build.</p><code>pip install --progress-bar off flask</code></div></article>
+        <article><span class="issue-number">03</span><div><h3>Flask returned an empty reply</h3><p><b>Cause:</b> Flask logged a thread-creation error while processing a request. <b>Resolution:</b> Set <code>threaded=False</code>, rebuilt the image, and replaced the old container.</p><code>docker logs samplerunning</code></div></article>
+        <article><span class="issue-number">04</span><div><h3>Temporary directory already existed</h3><p><b>Cause:</b> The script was run more than once. <b>Result:</b> mkdir warnings appeared, but the build completed. A reusable production script should handle existing directories and stale files deliberately.</p><code>mkdir tempdir</code></div></article>
+      </div>
+    </section>
+
+    <section class="section alt" id="lifecycle">
+      <div class="section-heading"><p class="eyebrow">06 / CONTAINER OPERATIONS</p><h2>Manage the container lifecycle</h2><p>Container management was verified using Docker's command-line interface.</p></div>
+      <div class="command-grid">
+        <div><code>docker ps -a</code><span>List containers</span></div>
+        <div><code>docker logs samplerunning</code><span>Read application logs</span></div>
+        <div><code>docker exec -it samplerunning /bin/bash</code><span>Open a shell inside the container</span></div>
+        <div><code>docker stop samplerunning</code><span>Stop the container</span></div>
+        <div><code>docker start samplerunning</code><span>Start it again</span></div>
+        <div><code>docker rm samplerunning</code><span>Remove the stopped container</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="evidence">
+      <div class="section-heading"><p class="eyebrow">07 / DOCUMENTATION & EVIDENCE</p><h2>Project records</h2><p>Use the full report as the technical record and add genuine screenshots from your own lab session as evidence.</p></div>
+      <div class="docs-grid">
+        <a class="doc-card" href="docs/Dockerized-Flask-Web-Application-Report.pdf"><span class="doc-icon">PDF</span><div><h3>Technical report</h3><p>Complete step-by-step report with commands, explanations, verification, and troubleshooting.</p></div><b>↗</b></a>
+        <a class="doc-card" href="docs/project-report.md"><span class="doc-icon">MD</span><div><h3>Markdown documentation</h3><p>Repository-friendly source documentation for review and future updates.</p></div><b>↗</b></a>
+        <a class="doc-card" href="README.md"><span class="doc-icon">GH</span><div><h3>Repository README</h3><p>Project introduction and GitHub Pages publishing instructions.</p></div><b>↗</b></a>
+      </div>
+      <div class="evidence-note"><strong>Evidence checklist</strong><p>Add your own terminal screenshots for the successful build, running container, HTTP response, CSS response, container file inspection, and lifecycle verification. Only publish evidence you personally captured.</p></div>
+    </section>
+
+    <section class="closing">
+      <p class="eyebrow">WHAT THIS LAB DEMONSTRATES</p>
+      <h2>Practical foundations for application deployment and DevOps.</h2>
+      <p>Hands-on experience with Python web applications, container images, Docker networking, Bash automation, service verification, and troubleshooting.</p>
+      <a class="button primary" href="docs/Dockerized-Flask-Web-Application-Report.pdf">Explore the full report <span>↗</span></a>
+    </section>
+  </main>
+  <footer><a class="brand" href="#home"><span class="brand-mark">D</span><span>DEVASC<span class="brand-dot">.</span>LABS</span></a><p>Technical learning portfolio · Cisco DEVASC</p><span>© <span id="year"></span> · Built for professional documentation</span></footer>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
